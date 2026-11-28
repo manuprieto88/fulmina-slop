@@ -442,6 +442,36 @@ def audit_text(
         score -= pen
         deductions.append(f"-{pen} Repetición léxica contigua ({len(adj_reps)} casos)")
 
+    # 7. Métricas de firma de voz del autor (para comparar con voice-profile.json)
+    short_punch_ratio = round(sum(1 for x in sent_lengths if x <= 8) / total_sents, 3)
+    long_flow_ratio = round(sum(1 for x in sent_lengths if x >= 30) / total_sents, 3)
+    single_sent_paras = 0
+    for _, p_text in prose_lines:
+        p_sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", p_text) if len(s.split()) >= 2]
+        if len(p_sents) == 1:
+            single_sent_paras += 1
+    single_sent_para_ratio = round(single_sent_paras / max(1, len(prose_lines)), 3)
+    pero_starters = sum(
+        1 for _, s in sentences if re.match(r"^pero\b", s.lower().lstrip("¿¡\"«“' "))
+    )
+
+    voice_notes = []
+    if cfg.get("forbid_em_dashes") and em_dashes > 0:
+        score -= min(6, em_dashes * 2)
+        deductions.append(f"-{min(6, em_dashes * 2)} Uso de rayas '—' (tu perfil usa paréntesis)")
+    if "min_short_punch_ratio" in cfg and short_punch_ratio < cfg["min_short_punch_ratio"]:
+        score -= 4
+        deductions.append(
+            f"-4 Pocas frases cortas <=8 pal. ({short_punch_ratio:.2f} < {cfg['min_short_punch_ratio']:.2f} de tu voz)"
+        )
+    if (
+        "min_single_sentence_paragraph_ratio" in cfg
+        and single_sent_para_ratio < cfg["min_single_sentence_paragraph_ratio"]
+    ):
+        voice_notes.append(
+            f"Párrafos de 1 sola línea: {single_sent_para_ratio:.2f} (tu perfil suele rondar >= {cfg['min_single_sentence_paragraph_ratio']:.2f})"
+        )
+
     return {
         "file": label,
         "words": total_words,
@@ -465,6 +495,11 @@ def audit_text(
         "heading_hits": heading_hits,
         "adj_reps_count": len(adj_reps),
         "adj_reps_sample": adj_reps[:10],
+        "short_punch_ratio": short_punch_ratio,
+        "long_flow_ratio": long_flow_ratio,
+        "single_sentence_paragraph_ratio": single_sent_para_ratio,
+        "sentence_initial_pero_count": pero_starters,
+        "voice_notes": voice_notes,
         "score": max(0, round(score)),
         "deductions": deductions,
     }
@@ -481,7 +516,14 @@ def print_report(r: dict) -> None:
     print(f"INFLESZ (Szigriszt-Pazos): {r['inflesz']} (rango blog técnico: 55-75)")
     print(f"Adverbios -mente: {len(r['mente_hits'])} ({r['mente_per_100']}/100 pal.) | Gerundios consecuencia: {len(r['gerund_hits'])}")
     print(f"Dos puntos (':'): {r['colons']} | Rayas ('—'): {r['em_dashes']} ({r['punct_per_100']}/100 pal.)")
+    print(
+        f"Firma de voz: frases <=8 pal={r['short_punch_ratio']*100:.0f}% | "
+        f"párrafos 1 línea={r['single_sentence_paragraph_ratio']*100:.0f}%"
+    )
     print(f"Repeticiones léxicas contiguas: {r['adj_reps_count']}")
+    if r.get("voice_notes"):
+        for vn in r["voice_notes"]:
+            print(f"  [Nota de voz]: {vn}")
     if r["deductions"]:
         print("\nPenalizaciones:")
         for d in r["deductions"]:
