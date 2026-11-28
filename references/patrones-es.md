@@ -22,6 +22,11 @@ En español, el gerundio de posterioridad (*", logrando así..."*, *", permitien
 - Mal: *«Pasa el texto por el script, asegurando que no se cuelen tics.»*
 - Bien: *«Pasa el texto por el script para evitar que se cuelen tics.»*
 
+Vigilar también los **gerundios simultáneos ilógicos y clichés de cafetería** que los modelos meten para sonar cercanos cuando físicamente no cuadran:
+
+- Mal: *«Cuando hablas tomando un café con alguien...»* (no hablas mientras tragas)
+- Bien: *«Cuando le cuentas algo a alguien en persona...»*
+
 ## 3. Acumulación de adverbios en `-mente`
 
 Los LLMs apilan adverbios terminados en *-mente* para dar énfasis vacío.

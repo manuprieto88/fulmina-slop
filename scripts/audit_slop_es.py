@@ -72,6 +72,8 @@ METATEXT_PATTERNS = [
     r"\ben\s+la\s+era\s+(?:actual|digital|de\s+la\s+ia)\b",
     r"\bpor\s+consiguiente\b",
     r"\ben\s+su\s+empeño\s+por\b",
+    r"\btomando\s+un\s+caf[eé]\b",
+    r"\btaza\s+de\s+caf[eé]\b",
 ]
 
 CALQUE_PATTERNS = [

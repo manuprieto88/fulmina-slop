@@ -29,7 +29,7 @@ Skill evolutiva para detectar y eliminar rasgos de escritura de IA en español s
 3. **Sujeto concreto y voz activa.** Cambia pasivas reflejas evasivas (*"se tomó la decisión"*, *"se puede observar"*) y falsa agencia (*"los datos nos dicen"*, *"la herramienta dicta"*) por quien ejecuta la acción.
 4. **Corta la grasa del español:**
    - Adverbios en *-mente* vacíos (*"realmente"*, *"completamente"*, *"simplemente"*): mantener por debajo de 1 cada 100 palabras.
-   - Gerundios de consecuencia tras coma (*", logrando"*, *", permitiendo"*, *", asegurando"*): dividir en dos oraciones.
+   - Gerundios de consecuencia tras coma (*", logrando"*, *", permitiendo"*, *", asegurando"*) o gerundios simultáneos ilógicos (*"hablar tomando un café"*): dividir o describir la escena con lógica física real.
    - Dos puntos (`:`) y rayas (`—`) como muletilla dramática o de glosario: integrar el concepto en la frase.
 5. **Alterna el ritmo (burstiness real).** Mezcla frases cortas de 3–6 palabras con oraciones explicativas largas. Rompe cualquier racha de tres frases seguidas con longitud parecida.
 6. **Sustituye adjetivos vacíos por datos.** Veta palabras comodín y jerga de taller de escritura (*"crucial"*, *"robusto"*, *"vibrante"*, *"exhaustivo"*, *"vertiginoso"*, *"revolucionario"*, *"sin precedentes"*, *"prosa"*, *"inflado"*). Nombra herramientas, cifras o consecuencias medibles.
