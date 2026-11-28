@@ -10,7 +10,7 @@ import statistics
 import sys
 from pathlib import Path
 
-from audit_slop_es import audit_text
+from audit_slop_es import audit_text, read_document_text
 
 
 def collect_files(inputs: list[str]) -> list[Path]:
@@ -18,7 +18,7 @@ def collect_files(inputs: list[str]) -> list[Path]:
     for item in inputs:
         p = Path(item)
         if p.is_dir():
-            for ext in ("*.md", "*.mdx", "*.txt"):
+            for ext in ("*.md", "*.mdx", "*.txt", "*.docx"):
                 files.extend(sorted(p.rglob(ext)))
         elif p.is_file():
             files.append(p)
@@ -28,7 +28,7 @@ def collect_files(inputs: list[str]) -> list[Path]:
 def calibrate(files: list[Path]) -> dict:
     metrics = []
     for f in files:
-        res = audit_text(f.read_text(encoding="utf-8"), label=str(f), strip_quotes=True)
+        res = audit_text(read_document_text(f), label=str(f), strip_quotes=True)
         if "error" not in res and res["words"] >= 100:
             metrics.append(res)
 

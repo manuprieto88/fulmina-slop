@@ -16,7 +16,24 @@ import json
 import math
 import re
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
+
+
+def read_document_text(path: Path) -> str:
+    """Lee texto plano desde .md, .mdx, .txt o .docx (sin dependencias externas)."""
+    if path.suffix.lower() == ".docx":
+        ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        with zipfile.ZipFile(path) as z:
+            root = ET.fromstring(z.read("word/document.xml"))
+        paras = []
+        for para in root.iter(f"{ns}p"):
+            line = "".join(t.text for t in para.iter(f"{ns}t") if t.text).strip()
+            if line and not set(line) <= {"-", "_", "="}:
+                paras.append(line)
+        return "\n\n".join(paras)
+    return path.read_text(encoding="utf-8")
 
 NON_ADVERB_MENTE = {
     "mente", "demente", "vehemente", "clemente", "inclemente", "semente",
@@ -504,7 +521,7 @@ def main() -> int:
     for file_arg in args.files:
         p = Path(file_arg)
         res = audit_text(
-            p.read_text(encoding="utf-8"),
+            read_document_text(p),
             label=str(p),
             thresholds=thresholds,
             strip_quotes=not args.keep_quotes,
