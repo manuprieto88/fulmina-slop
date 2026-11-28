@@ -48,3 +48,13 @@ Anunciar lo que se va a explicar en vez de explicarlo.
 ## 6. Lista negra léxica (sustituir por hechos o cifras)
 
 Evitar como muletillas sin respaldo técnico o jerga artificial: *crucial, fundamental, esencial, robusto, vibrante, exhaustivo, vertiginoso, revolucionario, sin precedentes, catastrófico, fascinante, extraordinario, disruptivo, invaluable, contenido sintético, plástico verbal, prosa, inflado/a*.
+
+## 7. Titulares de manual o pregunta retórica
+
+Los modelos abusan de subtítulos en forma de pregunta o plantilla (*«Por qué...»*, *«¿Qué es...?»*, *«Cómo funciona...»*) cuando en realidad ya tienen una conclusión clara.
+
+- Mal: *«## Por qué una skill estática se aprueba a sí misma»*
+- Bien: *«## Una skill no es suficiente»*
+
+- Mal: *«## ¿Por qué los LLMs repiten estructuras?»*
+- Bien: *«## El algoritmo siempre elige el camino promedio»*

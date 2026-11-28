@@ -23,8 +23,9 @@ def run() -> int:
             and len(r["false_contrasts"]) >= 2
             and len(r["metatext_hits"]) >= 3
             and len(r["gerund_hits"]) >= 2
-            and len(r["calque_hits"]) >= 2,
-            "Debe suspender (<55) y detectar falsos contrastes, metatexto, gerundios y calcos.",
+            and len(r["calque_hits"]) >= 2
+            and len(r["heading_hits"]) >= 1,
+            "Debe suspender (<55) y detectar falsos contrastes, metatexto, gerundios, calcos y titulares formulaicos.",
         ),
         (
             "02_humano_directo.md",

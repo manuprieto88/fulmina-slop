@@ -35,6 +35,7 @@ Skill evolutiva para detectar y eliminar rasgos de escritura de IA en español s
 6. **Sustituye adjetivos vacíos por datos.** Veta palabras comodín y jerga de taller de escritura (*"crucial"*, *"robusto"*, *"vibrante"*, *"exhaustivo"*, *"vertiginoso"*, *"revolucionario"*, *"sin precedentes"*, *"prosa"*, *"inflado"*). Nombra herramientas, cifras o consecuencias medibles.
 7. **Una sola variedad del español y cero calcos.** Mantén coherencia regional (sin mezclar *vos/tú* ni *ustedes/vosotros*, sin sonar a doblaje "neutro") y corrige calcos del inglés (*"hacer sentido"*, *"en base a"*, *"aplicar para"*, *"jugar un papel"*).
 8. **Sin repeticiones léxicas contiguas.** No repitas el mismo sustantivo o verbo clave en frases adyacentes; usa sinónimo preciso, pronombre o reestructura.
+9. **Titulares con tesis, no preguntas de relleno.** Evita H2/H3 con fórmulas de manual o pregunta retórica (*"Por qué X..."*, *"¿Por qué pasa Y?"*, *"¿Qué es Z?"*). Afirma la idea directamente en pocas palabras (*"Una skill no es suficiente"*).
 
 ## Referencias modulares
 

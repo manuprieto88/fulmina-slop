@@ -108,6 +108,37 @@ CONSEQUENCE_GERUND_RE = re.compile(
     re.IGNORECASE,
 )
 
+FORMULAIC_HEADING_RE = re.compile(
+    r"^(?:¿\s*)?(?:por\s+qu[eé]\b|qu[eé]\s+es\b|c[oó]mo\s+(?:funciona|evitar|hacer|mejorar)\b)",
+    re.IGNORECASE,
+)
+
+
+def extract_headings(raw_text: str) -> list[tuple[int, str]]:
+    """Extrae subtítulos H2/H3 fuera de frontmatter y bloques de código."""
+    lines = raw_text.splitlines()
+    out: list[tuple[int, str]] = []
+    in_frontmatter = False
+    in_code = False
+    for idx, line in enumerate(lines, start=1):
+        stripped = line.strip()
+        if idx == 1 and stripped == "---":
+            in_frontmatter = True
+            continue
+        if in_frontmatter:
+            if stripped == "---":
+                in_frontmatter = False
+            continue
+        if stripped.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m = re.match(r"^#{2,3}\s+(.+)$", stripped)
+        if m:
+            out.append((idx, m.group(1).strip()))
+    return out
+
 DEFAULT_THRESHOLDS = {
     "cv_min": 0.45,
     "cv_critical": 0.35,
@@ -302,6 +333,11 @@ def audit_text(
             if re.search(rf"\b{re.escape(bw)}\b", text, re.IGNORECASE):
                 blacklist_hits.append((line_no, bw))
 
+    heading_hits = []
+    for line_no, h_text in extract_headings(raw):
+        if FORMULAIC_HEADING_RE.search(h_text) or h_text.endswith("?"):
+            heading_hits.append((line_no, h_text))
+
     adj_reps = []
     prev_words: set[str] = set()
     for line_no, s in sentences:
@@ -376,6 +412,11 @@ def audit_text(
         score -= pen
         deductions.append(f"-{pen} Pasivas reflejas evasivas ({len(passive_hits)})")
 
+    if heading_hits:
+        pen = min(9, len(heading_hits) * 3)
+        score -= pen
+        deductions.append(f"-{pen} Titulares formulaicos o retóricos ({len(heading_hits)})")
+
     rep_rate = (len(adj_reps) / total_sents) * 100
     if rep_rate > 15:
         pen = min(10, int((rep_rate - 15) / 3) + 2)
@@ -402,6 +443,7 @@ def audit_text(
         "blacklist_hits": blacklist_hits,
         "calque_hits": calque_hits,
         "passive_hits": passive_hits,
+        "heading_hits": heading_hits,
         "adj_reps_count": len(adj_reps),
         "adj_reps_sample": adj_reps[:10],
         "score": max(0, round(score)),
@@ -433,6 +475,7 @@ def print_report(r: dict) -> None:
         ("Adverbios -mente", "mente_hits"),
         ("Pasivas reflejas evasivas", "passive_hits"),
         ("Calcos del inglés", "calque_hits"),
+        ("Titulares formulaicos / retóricos", "heading_hits"),
     ]:
         if r[key]:
             items = ", ".join(f"L{ln}: '{txt}'" for ln, txt in r[key][:10])
