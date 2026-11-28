@@ -47,4 +47,4 @@ Anunciar lo que se va a explicar en vez de explicarlo.
 
 ## 6. Lista negra léxica (sustituir por hechos o cifras)
 
-Evitar como muletillas sin respaldo técnico: *crucial, fundamental, esencial, robusto, vibrante, exhaustivo, vertiginoso, revolucionario, sin precedentes, catastrófico, fascinante, extraordinario, disruptivo, invaluable, contenido sintético, plástico verbal*.
+Evitar como muletillas sin respaldo técnico o jerga artificial: *crucial, fundamental, esencial, robusto, vibrante, exhaustivo, vertiginoso, revolucionario, sin precedentes, catastrófico, fascinante, extraordinario, disruptivo, invaluable, contenido sintético, plástico verbal, prosa, inflado/a*.

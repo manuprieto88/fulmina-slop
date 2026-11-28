@@ -98,6 +98,7 @@ BLACKLIST_WORDS = [
     "fascinante", "fascinado", "fascinada", "extraordinario", "extraordinaria",
     "disruptivo", "disruptiva", "invaluable", "auténtica", "auténtico",
     "sin precedentes", "contenido sintético", "plástico verbal",
+    "prosa", "inflado", "inflada", "inflados", "infladas",
 ]
 
 CONSEQUENCE_GERUND_RE = re.compile(

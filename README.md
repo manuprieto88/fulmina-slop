@@ -8,7 +8,7 @@ Inspirada en [stop-slop](https://github.com/hardikpandya/stop-slop) (Hardik Pand
 
 1. **Métricas matemáticas reales en español (`scripts/audit_slop_es.py`):**
    - **Burstiness real ($\text{CV} = \sigma / \mu$):** coeficiente de variación de longitud de frase + detección de rachas de 3 o más frases uniformes.
-   - **Legibilidad en castellano (INFLESZ / Szigriszt-Pazos):** detecta prosa académica o burocrática pesada ($< 55$).
+   - **Legibilidad en castellano (INFLESZ / Szigriszt-Pazos):** detecta textos académicos o burocráticos pesados ($< 55$).
    - **Grasa específica del español:** densidad de adverbios en *-mente*, gerundios de consecuencia tras coma (*`, logrando`*, *`, permitiendo`*, *`, asegurando`*), pasivas reflejas evasivas, abuso de dos puntos (`:`) y rayas (`—`).
    - **Patrones exactos:** falsos contrastes (*«No se trata de X, sino de Y»*), carraspeo/metatexto, calcos del inglés y repeticiones léxicas en frases contiguas.
 2. **Consciencia de citas y ejemplos:** ignora citas entrecomilladas (`"..."`, `«...»`, `“...”`), bloques de código, frontmatter, `<Tabs>` y `<Bibliography>` para no disparar falsos positivos cuando un artículo cita ejemplos malos a propósito.
