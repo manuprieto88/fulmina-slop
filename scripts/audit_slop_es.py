@@ -347,8 +347,9 @@ def audit_text(
     passive_hits = find_patterns(EVASIVE_PASSIVE_PATTERNS)
 
     blacklist_hits = []
+    combined_blacklist = list(BLACKLIST_WORDS) + list(cfg.get("custom_blacklist") or [])
     for line_no, text in prose_lines:
-        for bw in BLACKLIST_WORDS:
+        for bw in combined_blacklist:
             if re.search(rf"\b{re.escape(bw)}\b", text, re.IGNORECASE):
                 blacklist_hits.append((line_no, bw))
 
@@ -556,7 +557,9 @@ def main() -> int:
     thresholds = None
     if args.profile and args.profile.exists():
         profile_data = json.loads(args.profile.read_text(encoding="utf-8"))
-        thresholds = profile_data.get("thresholds")
+        thresholds = dict(profile_data.get("thresholds") or {})
+        if profile_data.get("custom_blacklist"):
+            thresholds["custom_blacklist"] = profile_data["custom_blacklist"]
 
     results = []
     failed = False
