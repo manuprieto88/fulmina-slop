@@ -12,6 +12,7 @@
 | *impactar el rendimiento* | afectar al rendimiento / reducir la velocidad |
 | *a través de* (abusivo) | mediante / con / por |
 | *al final del día* | en la práctica / a fin de cuentas |
+| *pruebas saltadas* / *tests saltados* | saltarse los tests / ignorar las pruebas |
 
 ## 2. Coherencia de variedad dialectal
 

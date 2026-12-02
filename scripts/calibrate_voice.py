@@ -12,7 +12,7 @@ import statistics
 import sys
 from pathlib import Path
 
-from audit_slop_es import audit_text, extract_prose_lines, read_document_text, split_sentences
+from audit_slop_es import audit_text, extract_blocks, read_document_text, split_sentences
 
 INITIAL_CONNECTORS = [
     "pero", "aunque", "además", "porque", "entonces", "así que",
@@ -57,7 +57,7 @@ def extract_voice_signature(raw_texts: list[str]) -> dict:
     connector_counts: Counter[str] = Counter()
 
     for raw in raw_texts:
-        prose_lines = extract_prose_lines(raw, strip_quotes=True)
+        prose_lines = [(n, t) for n, t, k in extract_blocks(raw, strip_quotes=True) if k == "para"]
         total_paras += len(prose_lines)
         for _, p_text in prose_lines:
             parens_count += p_text.count("(")

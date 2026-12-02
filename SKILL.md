@@ -36,6 +36,11 @@ Skill evolutiva para detectar y eliminar rasgos de escritura de IA en español s
 7. **Una sola variedad del español y cero calcos.** Mantén coherencia regional (sin mezclar *vos/tú* ni *ustedes/vosotros*, sin sonar a doblaje "neutro") y corrige calcos del inglés (*"hacer sentido"*, *"en base a"*, *"aplicar para"*, *"jugar un papel"*).
 8. **Sin repeticiones léxicas contiguas.** No repitas el mismo sustantivo o verbo clave en frases adyacentes; usa sinónimo preciso, pronombre o reestructura.
 9. **Titulares con tesis, no preguntas de relleno.** Evita H2/H3 con fórmulas de manual o pregunta retórica (*"Por qué X..."*, *"¿Por qué pasa Y?"*, *"¿Qué es Z?"*). Afirma la idea directamente en pocas palabras (*"Una skill no es suficiente"*).
+10. **Cero imágenes metafóricas con piezas de relleno.** Si usas una analogía, cada elemento nombrado debe corresponder con una pieza real de lo que explicas. No montes una escena completa ni metas objetos sueltos (*"frente a la mesa completa del carpintero"*) que luego no aportan nada.
+11. **Copy con voz viva, nunca ficha de catálogo.** Al presentar un producto, evento o hito, evita el tono burocrático en tercera persona, los subtítulos descriptivos literales (*"Detalles en espalda y mangas"*) y las listas frías de características. Habla en segunda persona al lector, sitúa el momento (año, edición o reto) y transmite qué significa o qué provoca en quien lo vive antes de pasar a los datos técnicos.
+
+12. **La nota no comprueba hechos.** Confirma con el autor las costumbres y cifras que el auditor lista como aviso. Nunca le atribuyas vivencias que no haya contado.
+13. **Traduce la idea, no la frase.** Al pasar a otro idioma, reescribe como lo diría un nativo. El auditor solo puntúa español.
 
 ## Referencias modulares
 

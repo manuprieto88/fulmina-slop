@@ -52,7 +52,7 @@ Anunciar lo que se va a explicar en vez de explicarlo.
 
 ## 6. Lista negra léxica (sustituir por hechos o cifras)
 
-Evitar como muletillas sin respaldo técnico o jerga artificial: *crucial, fundamental, esencial, robusto, vibrante, exhaustivo, vertiginoso, revolucionario, sin precedentes, catastrófico, fascinante, extraordinario, disruptivo, invaluable, contenido sintético, plástico verbal, prosa, inflado/a*.
+Evitar como muletillas sin respaldo técnico o jerga artificial: *crucial, fundamental, esencial, robusto, vibrante, exhaustivo, vertiginoso, revolucionario, sin precedentes, catastrófico, fascinante, extraordinario, disruptivo, invaluable, contenido sintético, plástico verbal, prosa, inflado/a, ruido*.
 
 ## 7. Titulares de manual o pregunta retórica
 
@@ -63,3 +63,22 @@ Los modelos abusan de subtítulos en forma de pregunta o plantilla (*«Por qué.
 
 - Mal: *«## ¿Por qué los LLMs repiten estructuras?»*
 - Bien: *«## El algoritmo siempre elige el camino promedio»*
+
+## Copy promocional y de eventos (evitar tono institucional rancio)
+
+En anuncios, popups y presentaciones de carreras o eventos deportivos, evita las fórmulas burocráticas en tercera persona (*«la camiseta técnica oficial del 7 de febrero:»*). Habla directamente al participante en segunda persona (*«te pondrás»*, *«te enfrentarás»*), nombra el año y la edición, y pon el foco en el reto:
+
+- Mal: *«Ya está aquí la camiseta técnica oficial del 7 de febrero: diseño amarillo con curvas topográficas...»*
+- Bien: *«Ya está aquí la camiseta que te pondrás este año 2027 para enfrentarte al reto más esperado: la XIX Carrera del Ebro.»*
+
+Evita también enumeraciones frías tipo ficha de catálogo (*«Diseño amarillo con curvas topográficas, escudo en la espalda y detalle en manga»*). Cuenta qué se entrelaza en la prenda y qué significa para quien la viste:
+
+- Mal: *«Diseño amarillo con curvas topográficas, escudo de la Brigada en la espalda y detalle en manga.»*
+- Bien: *«Este año vestimos de amarillo. Las líneas que marcan la topografía del terreno y el león se entremezclan para dejar paso a un diseño especial pensado para recordarte esta fecha.»*
+
+## 8. Vocabulario natural del autor y titulares sin pose artificial
+
+- **Léxico real del sector (España):** usa *cartel* (nunca *póster* para una carrera o evento).
+- **Titulares y subtítulos sin pose editorial:** evita construcciones artificiosas tipo *«tres piezas clave vistas desde la meta»* o enumeraciones grandilocuentes que nadie escribiría de forma natural. Usa titulares directos y en primera persona real (*«Mi forma de preparar una página web para un evento»*).
+- **Precisión al describir problemas web:** si hablas de un PDF en una web de evento, el problema real es tener que *cargar el PDF* (tarda en bajar, nadie lo carga en el móvil y no posiciona en Google), no «ampliar un PDF».
+- **Coloquialismos imprecisos y términos del dominio:** evita verbos vagos tipo *meter*/*metiendo* en copy técnico o comercial (*«¿Estás añadiendo IA en tu producto?»*, no *«¿Estás metiendo IA...?»*). Conserva el término técnico real (*skill*, *linter*) sin cambiarlo por sinónimos genéricos (*disciplina*), y describe el efecto real (*«el modelo acaba saltándose reglas que estaban al principio»*) en vez de metáforas blandas (*«las instrucciones se diluyen»*).

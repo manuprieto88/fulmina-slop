@@ -70,7 +70,8 @@ FALSE_CONTRAST_PATTERNS = [
     r"\bno\s+radica\s+en\b[^.?!\n]{0,120}\bsino\b",
     r"\bno\s+se\s+mide\s+por\b[^.?!\n]{0,120}\bsino\b",
     r"\bdeja\s+de\s+ser\b[^.?!\n]{0,100}\by\s+se\s+convierte\b",
-    r"\bno\s+es\s+(?:un|una|el|la|solo|únicamente)\b[^.?!\n]{0,100}\bsino\b",
+    r"\bno\s+(?:es|son|era|eran|fue|fueron|está|están)\b[^.?!\n]{1,100}\bsino\b",
+    r"\bno\s+(\w+)\s+para\b[^.?!;\n]{1,80}[;,.]\s*(?:sino\s+)?\1\s+para\b",
 ]
 
 METATEXT_PATTERNS = [
@@ -97,8 +98,9 @@ CALQUE_PATTERNS = [
     r"\bhace(?:r|n)?\s+sentido\b",
     r"\baplicar\s+para\b",
     r"\ben\s+base\s+a\b",
-    r"\bjuga(?:r|ndo)|juega(?:n)?\s+un\s+papel\b",
+    r"\b(?:jugar|jugando|juegan?|jugó|jugaron|jugaba|jugaban)\s+un\s+papel\b",
     r"\bremover\s+(?:el|la|los|las|un|una)\b",
+    r"\b(?:pruebas|tests)\s+saltad[oa]s\b",
 ]
 
 EVASIVE_PASSIVE_PATTERNS = [
@@ -118,6 +120,7 @@ BLACKLIST_WORDS = [
     "disruptivo", "disruptiva", "invaluable", "auténtica", "auténtico",
     "sin precedentes", "contenido sintético", "plástico verbal",
     "prosa", "inflado", "inflada", "inflados", "infladas",
+    "jaula de seguridad", "ruido",
 ]
 
 CONSEQUENCE_GERUND_RE = re.compile(
@@ -168,15 +171,39 @@ DEFAULT_THRESHOLDS = {
 }
 
 
+# Avisos: no restan puntos. El auditor no puede saber si un hecho es cierto.
+HABIT_RE = re.compile(
+    r"\b(?:desde entonces|lo primero que (?:hago|reviso|miro)|siempre (?:hago|reviso|miro|empiezo)|"
+    r"suelo \w+r|cada vez que \w+o|en mi experiencia)\b",
+    re.IGNORECASE,
+)
+FIGURE_RE = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)*(?:\s?%)?")
+
+TEXT_PROP_RE = re.compile(
+    r'\b(?:title|detail|question|answer|branchTitle|branchDetail)="([^"]+)"'
+)
+JSX_OPEN_RE = re.compile(r"^<[A-Z]\w*(?=[\s/>]|$)")
+HTML_BLOCK_RE = re.compile(r"^<(?:p|span|li|div|strong|td|th|h4|h5|figcaption)\b", re.IGNORECASE)
+TABLE_SEPARATOR_RE = re.compile(r"^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?$")
+
+
 def extract_prose_lines(raw_text: str, strip_quotes: bool = True) -> list[tuple[int, str]]:
-    """Extrae líneas de prosa limpia desde Markdown/MDX, excluyendo frontmatter,
-    bloques de código, <Tabs>, <Bibliography> y (opcionalmente) citas entrecomilladas."""
+    """Todo el texto visible con su línea, sin distinguir de qué bloque viene."""
+    return [(n, t) for n, t, _ in extract_blocks(raw_text, strip_quotes)]
+
+
+def extract_blocks(raw_text: str, strip_quotes: bool = True) -> list[tuple[int, str, str]]:
+    """Extrae texto limpio desde Markdown/MDX con su tipo: para, list, card, prop o cell.
+    Excluye frontmatter, código, <Tabs>, <Bibliography>, <Mermaid> y citas entrecomilladas."""
     lines = raw_text.splitlines()
-    out: list[tuple[int, str]] = []
+    out: list[tuple[int, str, str]] = []
+    in_jsx = False
+    in_faq = False
     in_frontmatter = False
     in_code = False
     in_tabs = False
     in_bib = False
+    in_mermaid = False
 
     for idx, line in enumerate(lines, start=1):
         stripped = line.strip()
@@ -213,7 +240,39 @@ def extract_prose_lines(raw_text: str, strip_quotes: bool = True) -> list[tuple[
         if in_bib:
             continue
 
+        if "<Mermaid" in stripped:
+            in_mermaid = True
+            continue
+        if "</Mermaid>" in stripped:
+            in_mermaid = False
+            continue
+        if in_mermaid:
+            continue
+
+        # Texto visible en las props de un componente (<FlowStep detail="...">)
+        if "</FaqItem" in stripped:
+            in_faq = False
+        elif stripped.startswith("<FaqItem"):
+            in_faq = True
+        opens_jsx = bool(JSX_OPEN_RE.match(stripped)) and "`" not in stripped
+        if in_jsx or opens_jsx:
+            for m in TEXT_PROP_RE.finditer(stripped):
+                text = re.sub(r"\s+", " ", m.group(1)).strip()
+                if len(text.split()) >= 4:
+                    out.append((idx, text, "prop"))
+            bare = re.sub(r'"[^"]*"', "", stripped)
+            if opens_jsx and ">" in bare and not bare.endswith(">"):
+                in_jsx = False  # <FaqItem ...>texto</FaqItem> en una línea: sigue abajo
+            else:
+                in_jsx = not bare.endswith(">") and "`" not in bare
+                continue
+
         if not stripped or stripped.startswith("#") or stripped.startswith(">"):
+            continue
+        stripped = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", stripped).strip()
+        if not stripped:
+            continue
+        if TABLE_SEPARATOR_RE.match(stripped):
             continue
         if re.match(r"^<[^>]+>$", stripped):
             continue
@@ -221,6 +280,16 @@ def extract_prose_lines(raw_text: str, strip_quotes: bool = True) -> list[tuple[
             continue
         if strip_quotes and re.match(r'^[-*]\s+[*_]?["«“]', stripped):
             continue
+
+        is_row = stripped.startswith("|")
+        if is_row:
+            kind = "cell"
+        elif in_faq or HTML_BLOCK_RE.match(stripped):
+            kind = "card"
+        elif re.match(r"^(?:[-*+]|\d+[.)])\s", stripped):
+            kind = "list"
+        else:
+            kind = "para"
 
         clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", stripped)
         clean = re.sub(r"<[^>]+>", " ", clean)
@@ -233,9 +302,8 @@ def extract_prose_lines(raw_text: str, strip_quotes: bool = True) -> list[tuple[
             clean = re.sub(r"\(\s*(?:ej:\s*)?[,;\s/o]*\)", " ", clean)
 
         clean = re.sub(r"\s+", " ", clean).strip()
-        if len(clean.split()) < 4:
-            continue
-        out.append((idx, clean))
+        pieces = re.split(r"\s*(?<!\\)\|\s*", clean.strip("| ")) if is_row else [clean]
+        out.extend((idx, piece, kind) for piece in pieces if len(piece.split()) >= 4)
 
     return out
 
@@ -281,15 +349,24 @@ def audit_text(
     strip_quotes: bool = True,
 ) -> dict:
     cfg = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
-    prose_lines = extract_prose_lines(raw, strip_quotes=strip_quotes)
-    sentences = split_sentences(prose_lines)
+    blocks = extract_blocks(raw, strip_quotes=strip_quotes)
+    prose_lines = [(n, t) for n, t, _ in blocks]
+    # Legibilidad y volumen: todo salvo celdas. Ritmo y voz: solo párrafos.
+    text_sentences = split_sentences([(n, t) for n, t, k in blocks if k != "cell"])
+    para_lines = [(n, t) for n, t, k in blocks if k == "para"]
+    sentences = split_sentences(para_lines)
+    if len(sentences) < 3:  # Documento casi sin párrafos: mide lo que haya
+        para_lines = [(n, t) for n, t, k in blocks if k != "cell"]
+        sentences = text_sentences
+    sentences = [(n, s) for n, s in sentences if re.search(r"[A-Za-záéíóúüñÁÉÍÓÚÜÑ]", s)]
 
     all_words = []
+    for _, s in text_sentences:
+        all_words.extend(re.findall(r"[A-Za-záéíóúüñÁÉÍÓÚÜÑ]+", s))
     sent_lengths = []
     for _, s in sentences:
         words = re.findall(r"[A-Za-záéíóúüñÁÉÍÓÚÜÑ]+", s)
         if words:
-            all_words.extend(words)
             sent_lengths.append(len(words))
 
     total_words = len(all_words)
@@ -314,7 +391,7 @@ def audit_text(
             i += 1
 
     total_syllables = sum(count_syllables_es(w) for w in all_words)
-    inflesz = 206.835 - 62.3 * (total_syllables / total_words) - (total_words / total_sents)
+    inflesz = 206.835 - 62.3 * (total_syllables / total_words) - (total_words / len(text_sentences))
 
     mente_hits = []
     for line_no, text in prose_lines:
@@ -335,9 +412,13 @@ def audit_text(
 
     def find_patterns(patterns: list[str]) -> list[tuple[int, str]]:
         hits = []
+        spans: list[tuple[int, int, int]] = []
         for line_no, text in prose_lines:
             for pat in patterns:
                 for m in re.finditer(pat, text, re.IGNORECASE):
+                    if any(ln == line_no and m.start() < e and st < m.end() for ln, st, e in spans):
+                        continue  # Otro patrón ya marcó este mismo fragmento
+                    spans.append((line_no, m.start(), m.end()))
                     hits.append((line_no, m.group(0)))
         return hits
 
@@ -352,6 +433,9 @@ def audit_text(
         for bw in combined_blacklist:
             if re.search(rf"\b{re.escape(bw)}\b", text, re.IGNORECASE):
                 blacklist_hits.append((line_no, bw))
+
+    habit_notes = [(n, m.group(0)) for n, t in prose_lines for m in HABIT_RE.finditer(t)]
+    figure_notes = [(n, m.group(0)) for n, t in prose_lines for m in FIGURE_RE.finditer(re.sub(r"^\d+[.)]\s", "", t))]
 
     heading_hits = []
     for line_no, h_text in extract_headings(raw):
@@ -447,11 +531,11 @@ def audit_text(
     short_punch_ratio = round(sum(1 for x in sent_lengths if x <= 8) / total_sents, 3)
     long_flow_ratio = round(sum(1 for x in sent_lengths if x >= 30) / total_sents, 3)
     single_sent_paras = 0
-    for _, p_text in prose_lines:
+    for _, p_text in para_lines:
         p_sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", p_text) if len(s.split()) >= 2]
         if len(p_sents) == 1:
             single_sent_paras += 1
-    single_sent_para_ratio = round(single_sent_paras / max(1, len(prose_lines)), 3)
+    single_sent_para_ratio = round(single_sent_paras / max(1, len(para_lines)), 3)
     pero_starters = sum(
         1 for _, s in sentences if re.match(r"^pero\b", s.lower().lstrip("¿¡\"«“' "))
     )
@@ -476,7 +560,8 @@ def audit_text(
     return {
         "file": label,
         "words": total_words,
-        "sentences": total_sents,
+        "sentences": len(text_sentences),
+        "rhythm_sentences": total_sents,
         "mean_len": round(mean_len, 1),
         "std_len": round(std_len, 1),
         "cv": round(cv, 3),
@@ -501,6 +586,8 @@ def audit_text(
         "single_sentence_paragraph_ratio": single_sent_para_ratio,
         "sentence_initial_pero_count": pero_starters,
         "voice_notes": voice_notes,
+        "habit_notes": habit_notes,
+        "figure_notes": figure_notes,
         "score": max(0, round(score)),
         "deductions": deductions,
     }
@@ -542,6 +629,11 @@ def print_report(r: dict) -> None:
         if r[key]:
             items = ", ".join(f"L{ln}: '{txt}'" for ln, txt in r[key][:10])
             print(f"  [{name}]: {items}")
+    for name, key in [("costumbres del autor", "habit_notes"), ("cifras", "figure_notes")]:
+        if r[key]:
+            items = ", ".join(f"L{ln}: '{txt}'" for ln, txt in r[key])
+            print(f"  [Confirma {name}, no puntúa]: {items}")
+    print("  [Límite]: la nota mide estilo. No comprueba si los hechos son ciertos.")
     print()
 
 

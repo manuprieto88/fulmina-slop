@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from audit_slop_es import audit_text  # noqa: E402
+from audit_slop_es import audit_text, extract_blocks  # noqa: E402
 
 CASES_DIR = Path(__file__).resolve().parent / "cases"
 
@@ -62,5 +62,49 @@ def run() -> int:
     return 1 if failures else 0
 
 
+def run_unit() -> int:
+    """Regresiones de extracción MDX y de patrones sueltos."""
+    raw = (CASES_DIR / "04_mdx_componentes.md").read_text(encoding="utf-8")
+    res = audit_text(raw, label="04")
+    blocks = extract_blocks(raw)
+    para = " ".join(t for _, t, k in blocks if k == "para")
+
+    def fc(text: str) -> int:
+        return len(audit_text(text)["false_contrasts"])
+
+    def calques(text: str) -> int:
+        return len(audit_text(text)["calque_hits"])
+
+    checks = [
+        ("lee detail de FlowStep", len(res["metatext_hits"]) == 1),
+        ("lee question de FaqItem", any(w == "fundamental" for _, w in res["blacklist_hits"])),
+        ("no lee props técnicas", not any(t == "cdn" for _, t, _ in blocks)),
+        ("ignora el separador de tabla", res["colons"] == 0),
+        ("separa las celdas", any(k == "cell" and t == "Pedir la página dos veces" for _, t, k in blocks)),
+        ("las tarjetas no son párrafos", "copia vieja" not in para and "Tarjeta" not in para),
+        ("el ritmo mide solo párrafos", res["rhythm_sentences"] == 3),
+        ("falso contraste con 'es'", fc("Esto no es magia, sino trabajo diario de una persona.") == 1),
+        ("falso contraste con 'para'", fc("La IA no escribe para comunicar; escribe para no equivocarse.") == 1),
+        ("no duplica un mismo contraste", fc("No se trata de inventar pantallas, sino de cumplir contratos.") == 1),
+        ("negación normal no salta", fc("La página no es pública y nadie más puede verla.") == 0),
+        ("jugar al fútbol no es calco", calques("Los domingos quiere jugar al fútbol con su equipo.") == 0),
+        ("jugar un papel sí es calco", calques("La caché suele jugar un papel importante en la web.") == 1),
+        ("juega un papel sí es calco", calques("La caché juega un papel importante en la web.") == 1),
+    ]
+    claim = audit_text("Desde entonces, lo primero que reviso es la caché. Bajó de 119 a 0,5 segundos.")
+    plain = audit_text("La caché guarda la página. El servidor descansa y el móvil la recibe antes.")
+    checks += [
+        ("avisa de costumbres", len(claim["habit_notes"]) == 2),
+        ("lista cifras", [f for _, f in claim["figure_notes"]] == ["119", "0,5"]),
+        ("sin avisos en texto normal", not plain["habit_notes"] and not plain["figure_notes"]),
+    ]
+    checks.append(("ignora el alt de las imágenes", extract_blocks("![Un texto alternativo bastante largo](/a.webp)") == []))
+    for name, ok in checks:
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}")
+    failed = sum(1 for _, ok in checks if not ok)
+    print(f"Resultado: {len(checks) - failed}/{len(checks)} comprobaciones superadas.")
+    return failed
+
+
 if __name__ == "__main__":
-    sys.exit(run())
+    sys.exit(1 if run() + run_unit() else 0)
