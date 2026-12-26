@@ -82,3 +82,18 @@ Evita también enumeraciones frías tipo ficha de catálogo (*«Diseño amarillo
 - **Titulares y subtítulos sin pose editorial:** evita construcciones artificiosas tipo *«tres piezas clave vistas desde la meta»* o enumeraciones grandilocuentes que nadie escribiría de forma natural. Usa titulares directos y en primera persona real (*«Mi forma de preparar una página web para un evento»*).
 - **Precisión al describir problemas web:** si hablas de un PDF en una web de evento, el problema real es tener que *cargar el PDF* (tarda en bajar, nadie lo carga en el móvil y no posiciona en Google), no «ampliar un PDF».
 - **Coloquialismos imprecisos y términos del dominio:** evita verbos vagos tipo *meter*/*metiendo* en copy técnico o comercial (*«¿Estás añadiendo IA en tu producto?»*, no *«¿Estás metiendo IA...?»*). Conserva el término técnico real (*skill*, *linter*) sin cambiarlo por sinónimos genéricos (*disciplina*), y describe el efecto real (*«el modelo acaba saltándose reglas que estaban al principio»*) en vez de metáforas blandas (*«las instrucciones se diluyen»*).
+
+## 9. Titulares y frases de efecto
+
+El extremo contrario al titular de manual: la frase ingeniosa que obliga a adivinar.
+
+- Mal: *«## El chat se olvida, el repositorio recuerda»*
+- Bien: *«## Usamos el repositorio como fuente de verdad»*
+
+- Mal: *«## Tres puertas que dicen que no»*
+- Bien: *«## Qué comprueban los gates»*
+
+Lo mismo dentro del párrafo, con frases de dos o tres palabras que solo marcan ritmo.
+
+- Mal: *«Al cerrar el cambio toca la retrospectiva. Mandan los hechos. Importa saber qué detectó cada control.»*
+- Bien: *«Al cerrar el cambio, la retrospectiva repasa qué detectó cada control.»*

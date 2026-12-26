@@ -43,6 +43,13 @@ def run() -> int:
             and len(r["blacklist_hits"]) == 0,
             "Debe ignorar ejemplos citados entre comillas/viñetas y aprobar (>=85).",
         ),
+        (
+            "05_estructura_y_efecto.md",
+            lambda r: len(r["effect_headings"]) == 2
+            and len(r["fragment_hits"]) == 4
+            and r["structure"]["diagram_steps_without_heading"] == ["Análisis", "Aprobación"],
+            "Debe detectar titulares y frases de efecto, y los pasos del diagrama sin sección, sin marcar 'Cómo se trabaja'.",
+        ),
     ]
 
     failures = 0

@@ -16,6 +16,7 @@ import json
 import math
 import re
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -134,6 +135,42 @@ FORMULAIC_HEADING_RE = re.compile(
     r"^(?:¿\s*)?(?:por\s+qu[eé]\b|qu[eé]\s+es\b|c[oó]mo\s+(?:funciona|evitar|hacer|mejorar)\b)",
     re.IGNORECASE,
 )
+
+
+# Titulares que buscan efecto en lugar de decir qué contiene la sección
+EFFECT_HEADING_PATTERNS = [
+    r"^(?:el|la|los|las)\s[^,]+\s[^,]+,\s+(?:el|la|los|las)\s\S+\s\S+",  # El chat se olvida, el repositorio recuerda
+    r"^quien(?:es)?\b",                                     # Quien escribe el código no se pone la nota
+    r"^lo\s+que\s+nadie\b",                                # Lo que nadie pensó probar
+    r"\bque\s+dicen?\s+que\b",                             # Tres puertas que dicen que no
+    r",\s+\S+\s+incluid[oa]s?$",                            # Varios agentes a la vez, factura incluida
+    r"^de\s+una?\s.+\s+a\s+una?\s",                         # De una frase suelta a un cambio archivado
+]
+
+
+def extract_structure(raw_text: str) -> dict:
+    """Esquema para revisar la estructura: secciones con sus palabras y pasos de
+    diagramas Mermaid que no aparecen en ningún título."""
+    body = re.sub(r"\A---\n.*?\n---\n", "", raw_text, flags=re.S)
+    diagrams = re.findall(r"```mermaid\n(.*?)```", body, flags=re.S)
+    text = re.sub(r"```.*?```", "", body, flags=re.S)
+    outline = []
+    for part in re.split(r"(?m)^(?=#{2,3}\s)", text):
+        m = re.match(r"(#{2,3})\s+(.+)", part)
+        words = len(re.findall(r"[A-Za-záéíóúüñÁÉÍÓÚÜÑ]+", re.sub(r"<[^>]+>|\]\([^)]+\)", " ", part)))
+        outline.append((len(m.group(1)) if m else 2, m.group(2).strip() if m else "(introducción)", words))
+
+    def stems(s: str) -> set[str]:
+        flat = unicodedata.normalize("NFD", s.lower())
+        flat = "".join(c for c in flat if not unicodedata.combining(c))
+        return {w[:6] for w in re.findall(r"[a-zñ]{4,}", flat)}
+
+    titles = set().union(*(stems(h) for _, h, _ in outline))
+    steps = []
+    for d in diagrams:
+        steps += re.findall(r'[\[({]"([^"]+)"[\])}]', d)
+    orphans = [s for s in dict.fromkeys(steps) if stems(s) and not stems(s) & titles]
+    return {"outline": outline, "diagram_steps_without_heading": orphans}
 
 
 def extract_headings(raw_text: str) -> list[tuple[int, str]]:
@@ -442,6 +479,28 @@ def audit_text(
         if FORMULAIC_HEADING_RE.search(h_text) or h_text.endswith("?"):
             heading_hits.append((line_no, h_text))
 
+    effect_headings = [
+        (line_no, h) for line_no, h in extract_headings(raw)
+        if any(re.search(p, h, re.IGNORECASE) for p in EFFECT_HEADING_PATTERNS)
+    ]
+
+    # Frases sueltas de 1-3 palabras dentro de un párrafo ("Mala idea.", "Mandan los hechos.")
+    # Solo párrafos: fuera listas, tablas, tarjetas, etiquetas en negrita y "Sí." / "No."
+    fragment_hits = []
+    raw_lines = raw.splitlines()
+    for line_no, text, kind in blocks:
+        if kind != "para":
+            continue
+        source = raw_lines[line_no - 1]
+        parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", text) if p.strip()]
+        if len(parts) < 2:
+            continue
+        for p in parts:
+            if f"**{p}" in source or f"{p}**" in source or p.lower() in {"sí.", "no."}:
+                continue
+            if p.endswith(".") and 1 <= len(re.findall(r"[A-Za-záéíóúüñÁÉÍÓÚÜÑ]+", p)) <= 3 and not re.search(r"\d", p):
+                fragment_hits.append((line_no, p))
+
     adj_reps = []
     prev_words: set[str] = set()
     for line_no, s in sentences:
@@ -521,6 +580,18 @@ def audit_text(
         score -= pen
         deductions.append(f"-{pen} Titulares formulaicos o retóricos ({len(heading_hits)})")
 
+    if effect_headings:
+        pen = min(12, len(effect_headings) * 3)
+        score -= pen
+        deductions.append(f"-{pen} Titulares efectistas ({len(effect_headings)})")
+
+    # Se tolera una por cada 500 palabras: alguna corta es voz, muchas son tic
+    spare = len(fragment_hits) - max(1, total_words // 500)
+    if spare > 0:
+        pen = min(10, spare * 2)
+        score -= pen
+        deductions.append(f"-{pen} Frases sueltas efectistas ({len(fragment_hits)})")
+
     rep_rate = (len(adj_reps) / total_sents) * 100
     if rep_rate > 15:
         pen = min(10, int((rep_rate - 15) / 3) + 2)
@@ -579,6 +650,9 @@ def audit_text(
         "calque_hits": calque_hits,
         "passive_hits": passive_hits,
         "heading_hits": heading_hits,
+        "effect_headings": effect_headings,
+        "fragment_hits": fragment_hits,
+        "structure": extract_structure(raw),
         "adj_reps_count": len(adj_reps),
         "adj_reps_sample": adj_reps[:10],
         "short_punch_ratio": short_punch_ratio,
@@ -625,6 +699,8 @@ def print_report(r: dict) -> None:
         ("Pasivas reflejas evasivas", "passive_hits"),
         ("Calcos del inglés", "calque_hits"),
         ("Titulares formulaicos / retóricos", "heading_hits"),
+        ("Titulares efectistas", "effect_headings"),
+        ("Frases sueltas efectistas", "fragment_hits"),
     ]:
         if r[key]:
             items = ", ".join(f"L{ln}: '{txt}'" for ln, txt in r[key][:10])
@@ -637,6 +713,20 @@ def print_report(r: dict) -> None:
     print()
 
 
+def print_outline(r: dict) -> None:
+    """Esquema del texto, para revisar orden, huecos y repeticiones."""
+    s = r.get("structure")
+    if not s:
+        return
+    print("ESQUEMA (palabras por sección)")
+    for level, title, words in s["outline"]:
+        print(f"  {'  ' * (level - 2)}{title}  [{words}]")
+    if s["diagram_steps_without_heading"]:
+        print("Pasos del diagrama sin sección con su nombre (comprobar si se explican): "
+              + ", ".join(s["diagram_steps_without_heading"]))
+    print()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Auditor matemático anti-slop para español (fulmina-slop).")
     parser.add_argument("files", nargs="+", help="Archivos .md/.mdx/.txt a auditar")
@@ -644,6 +734,7 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Devuelve salida en formato JSON")
     parser.add_argument("--keep-quotes", action="store_true", help="No excluir citas entrecomilladas")
     parser.add_argument("--strict", action="store_true", help="Devuelve código de salida 1 si algún archivo baja de 80")
+    parser.add_argument("--outline", action="store_true", help="Muestra el esquema para la revisión de estructura")
     args = parser.parse_args()
 
     thresholds = None
@@ -668,6 +759,8 @@ def main() -> int:
             failed = True
         if not args.json:
             print_report(res)
+            if args.outline:
+                print_outline(res)
 
     if args.json:
         print(json.dumps(results if len(results) > 1 else results[0], ensure_ascii=False, indent=2))
