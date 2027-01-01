@@ -50,6 +50,12 @@ def run() -> int:
             and r["structure"]["diagram_steps_without_heading"] == ["Análisis", "Aprobación"],
             "Debe detectar titulares y frases de efecto, y los pasos del diagrama sin sección, sin marcar 'Cómo se trabaja'.",
         ),
+        (
+            "06_copy_producto_jerga.md",
+            lambda r: {w.lower() for _, w in r["jargon_notes"]}
+            >= {"gpx", "geocodificación", "trazados", "pin", "manifiesto de carga", "flota", "csv"},
+            "Debe avisar de la jerga de ingeniero en copy de venta.",
+        ),
     ]
 
     failures = 0

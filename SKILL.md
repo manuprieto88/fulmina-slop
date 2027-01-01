@@ -45,6 +45,8 @@ Skill evolutiva para detectar y eliminar rasgos de escritura de IA en español s
 13. **Traduce la idea, no la frase.** Al pasar a otro idioma, reescribe como lo diría un nativo. El auditor solo puntúa español.
 14. **Explica cada término donde aparece por primera vez**, también dentro de un diagrama. Un enlace al glosario no sustituye la explicación.
 15. **No des por norma lo que es una propuesta.** Si las fases, el número de pasos o el método son los del autor, dilo (*"El que describo aquí tiene ocho pasos"*).
+16. **En copy de venta, palabras del cliente, no del ingeniero.** Nombra lo que la persona consigue, no el formato ni el mecanismo (*"Localización en mapa"*, nunca *"Mapa GPX y geocodificación"*). Fuera formatos de archivo (GPX, CSV, GeoJSON), librerías (Leaflet), jerga de oficio (*trazado*, *manifiesto de carga*, *rooming*, *flota*) y anglicismos de producto. Usa el nombre de área que usa el cliente (*Logística*) y términos genéricos que no excluyan (*vehículos de empresa*, no *furgonetas*). Prueba: si el cliente no lo diría en una llamada, cámbialo. La jerga solo cabe en páginas para técnicos. El auditor la lista como aviso.
+17. **No vendas lo que no existe.** Antes de reescribir una feature, comprueba en el código o con el autor que funciona. Si está a medias, describe solo la parte que existe.
 
 ## Referencias modulares
 

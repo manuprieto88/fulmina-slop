@@ -97,3 +97,27 @@ Lo mismo dentro del párrafo, con frases de dos o tres palabras que solo marcan 
 
 - Mal: *«Al cerrar el cambio toca la retrospectiva. Mandan los hechos. Importa saber qué detectó cada control.»*
 - Bien: *«Al cerrar el cambio, la retrospectiva repasa qué detectó cada control.»*
+
+## 10. Copy de producto: palabras del cliente
+
+Una web de producto vende lo que la persona consigue. El formato del archivo, la librería o el nombre técnico del proceso se quedan en la documentación.
+
+| Mal (ingeniero) | Bien (cliente) |
+| :--- | :--- |
+| Mapa GPX y geocodificación | Localización y seguimiento en mapa |
+| Capas de trazados GPX | Ves en el mapa cada punto con el estado de sus tareas |
+| Buscador con geocodificación y ajuste manual del pin | Escribes una dirección y colocas el punto exacto con el dedo |
+| Nave, furgonetas y paradas | Logística de materiales y vehículos |
+| Manifiesto de carga por vehículo | Lista de carga por vehículo |
+| Gestión de flota | Vehículos de la empresa |
+| Control de rooming VIP | Habitaciones de invitados VIP |
+| Importación CSV con validación previa | Subes tu listado y revisas los errores antes de guardar |
+
+Reglas:
+
+- **Resultado antes que mecanismo.** *"Buscas una dirección"* en lugar de *"geocodificación"*.
+- **Nombre de área del cliente.** Si el cliente dice *Logística*, el titular dice *Logística*, y dentro se habla de materiales y vehículos.
+- **Genérico que no excluya.** *Vehículos de empresa* abarca furgonetas, camiones y turismos. Un ejemplo concreto (*Furgoneta 2*) solo vale dentro de una escena de demostración.
+- **Jerga técnica solo para técnicos.** En una página de instalación o código abierto, *Leaflet* o *CSV* son correctos.
+- **Concordancia al cambiar el sustantivo.** Al pasar de *furgoneta* a *vehículo*, revisa los adjetivos de los datos de ejemplo (*Cargada* pasa a *Cargado*).
+- **Comprueba que la función existe.** Si el código no permite subir un archivo, la web no lo promete.

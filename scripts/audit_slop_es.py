@@ -215,6 +215,14 @@ HABIT_RE = re.compile(
     re.IGNORECASE,
 )
 FIGURE_RE = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)*(?:\s?%)?")
+# Jerga de ingeniero en copy de venta: aviso sin puntuar. En una guía técnica puede ser correcta.
+JARGON_RE = re.compile(
+    r"\b(?:GPX|KML|GeoJSON|CSV|JSON|API|geocodificaci[oó]n|geolocalizaci[oó]n|polil[ií]nea|trazados?|"
+    r"capas?\s+(?:interactivas|activas)|pin|manifiesto(?:\s+de\s+carga)?|rooming|flota|"
+    r"Leaflet|Supabase|Next\.js|webhooks?|endpoints?|backend|frontend|RLS|CRUD|dashboard|onboarding|"
+    r"workflow|pipeline|stack|deploy|feature)\b",
+    re.IGNORECASE,
+)
 
 TEXT_PROP_RE = re.compile(
     r'\b(?:title|detail|question|answer|branchTitle|branchDetail)="([^"]+)"'
@@ -473,6 +481,9 @@ def audit_text(
 
     habit_notes = [(n, m.group(0)) for n, t in prose_lines for m in HABIT_RE.finditer(t)]
     figure_notes = [(n, m.group(0)) for n, t in prose_lines for m in FIGURE_RE.finditer(re.sub(r"^\d+[.)]\s", "", t))]
+    jargon_notes = sorted(
+        (n, m.group(0)) for n, t in [*prose_lines, *extract_headings(raw)] for m in JARGON_RE.finditer(t)
+    )
 
     heading_hits = []
     for line_no, h_text in extract_headings(raw):
@@ -662,6 +673,7 @@ def audit_text(
         "voice_notes": voice_notes,
         "habit_notes": habit_notes,
         "figure_notes": figure_notes,
+        "jargon_notes": jargon_notes,
         "score": max(0, round(score)),
         "deductions": deductions,
     }
@@ -709,6 +721,9 @@ def print_report(r: dict) -> None:
         if r[key]:
             items = ", ".join(f"L{ln}: '{txt}'" for ln, txt in r[key])
             print(f"  [Confirma {name}, no puntúa]: {items}")
+    if r.get("jargon_notes"):
+        items = ", ".join(f"L{ln}: '{txt}'" for ln, txt in r["jargon_notes"][:15])
+        print(f"  [Jerga técnica, revisa si es copy de venta, no puntúa]: {items}")
     print("  [Límite]: la nota mide estilo. No comprueba si los hechos son ciertos.")
     print()
 
